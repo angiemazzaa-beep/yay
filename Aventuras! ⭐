@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Aventura Diaria ⭐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            flex: 1;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-box .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .stat-box .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .level-progress {
+            background: #f0f0f0;
+            border-radius: 20px;
+            height: 25px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .level-bar {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab {
+            background: #f0f0f0;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .task:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .task.completed {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-color: #4facfe;
+        }
+
+        .task-checkbox {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .task.completed .task-checkbox {
+            background: #4facfe;
+            border-color: #4facfe;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .task-rewards {
+            display: flex;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .reward-badge {
+            background: #fff4e6;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .intro-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .intro-card h2 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        .rewards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .reward-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+        }
+
+        .reward-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .reward-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .reward-cost {
+            font-size: 20px;
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .buy-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .buy-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .buy-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 100px;
+            animation: celebrate 1s ease-out;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes celebrate {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        .tip-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .tip-box p {
+            color: #1976d2;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 Mi Aventura Diaria 🌟</h1>
+            <p>¡Hola! Completa tus misiones y gana premios</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="number" id="stars">0</div>
+                <div class="label">⭐ Estrellas</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="hearts">0</div>
+                <div class="label">💖 Corazones</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="level">1</div>
+                <div class="label">🏆 Nivel</div>
+            </div>
+        </div>
+
+        <div class="level-progress">
+            <div class="level-bar" id="levelBar" style="width: 0%">
+                <span id="progressText">0/100</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showSection('morning')">🌅 Mañana</button>
+            <button class="tab" onclick="showSection('school')">📚 Escuela</button>
+            <button class="tab" onclick="showSection('hygiene')">✨ Limpieza</button>
+            <button class="tab" onclick="showSection('fun')">🎮 Diversión</button>
+            <button class="tab" onclick="showSection('rewards')">🎁 Premios</button>
+        </div>
+
+        <div id="morning" class="section active">
+            <div class="intro-card">
+                <h2>¡Buenos días! 🌞</h2>
+                <p>Empieza el día con estas misiones</p>
+            </div>
+            <div id="morningTasks"></div>
+            <div class="tip-box">
+                <p>💡 Consejo: Hacer 3-4 de estas te da un súper inicio de día</p>
+            </div>
+        </div>
+
+        <div id="school" class="section">
+            <div class="intro-card">
+                <h2>¡Hora de aprender! 📖</h2>
+                <p>Estas misiones te hacen más inteligente</p>
+            </div>
+            <div id="schoolTasks"></div>
+            <div class="tip-box">
+                <p>💡 Consejo: La tarea es más fácil si empiezas temprano</p>
+            </div>
+        </div>
+
+        <div id="hygiene" class="section">
+            <div class="intro-card">
+                <h2>¡A brillar! ✨</h2>
+                <p>Cuida de ti misma todos los días</p>
+            </div>
+            <div id="hygieneTasks"></div>
+            <div class="tip-box">
+                <p>💡 Consejo: Estar limpia te hace sentir mejor y más feliz</p>
+            </div>
+        </div>
+
+        <div id="fun" class="section">
+            <div class="intro-card">
+                <h2>¡Tiempo de diversión! 🎉</h2>
+                <p>Actividades saludables y divertidas</p>
+            </div>
+            <div id="funTasks"></div>
+            <div class="tip-box">
+                <p>💡 Consejo: Estas actividades te hacen feliz sin pantallas</p>
+            </div>
+        </div>
+
+        <div id="rewards" class="section">
+            <div class="intro-card">
+                <h2>¡Tienda de Premios! 🛍️</h2>
+                <p>Canjea tus estrellas por premios increíbles</p>
+            </div>
+            <div class="rewards-grid" id="rewardsGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Datos guardados en el navegador (funciona sin internet)
+        let gameData = {
+            stars: 0,
+            hearts: 0,
+            level: 1,
+            xp: 0,
+            completedTasks: []
+        };
+
+        // Cargar datos guardados
+        function loadData() {
+            const saved = localStorage.getItem('kidsLifeQuest');
+            if (saved) {
+                gameData = JSON.parse(saved);
+            }
+            updateDisplay();
+        }
+
+        // Guardar datos
+        function saveData() {
+            localStorage.setItem('kidsLifeQuest', JSON.stringify(gameData));
+        }
+
+        // Tareas de la mañana
+        const morningTasks = [
+            { name: 'Levantarme cuando suena el despertador', stars: 5, hearts: 10 },
+            { name: 'Tender mi cama', stars: 5, hearts: 10 },
+            { name: 'Lavarme la cara', stars: 3, hearts: 8 },
+            { name: 'Cepillarme los dientes', stars: 5, hearts: 10 },
+            { name: 'Peinarme', stars: 3, hearts: 8 },
+            { name: 'Vestirme sola', stars: 5, hearts: 10 },
+            { name: 'Desayunar bien', stars: 8, hearts: 15 },
+            { name: 'Tomar agua', stars: 3, hearts: 8 },
+            { name: 'Guardar mi pijama', stars: 3, hearts: 8 }
+        ];
+
+        // Tareas de escuela
+        const schoolTasks = [
+            { name: 'Hacer toda mi tarea', stars: 15, hearts: 30 },
+            { name: 'Leer 15 minutos', stars: 10, hearts: 20 },
+            { name: 'Practicar matemáticas', stars: 10, hearts: 20 },
+            { name: 'Preparar mi mochila para mañana', stars: 5, hearts: 10 },
+            { name: 'Repasar lo que aprendí hoy', stars: 8, hearts: 15 },
+            { name: 'Escribir en mi diario', stars: 8, hearts: 15 },
+            { name: 'Organizar mis útiles', stars: 5, hearts: 10 }
+        ];
+
+        // Tareas de higiene
+        const hygieneTasks = [
+            { name: 'Bañarme', stars: 10, hearts: 20 },
+            { name: 'Lavarme las manos antes de comer', stars: 3, hearts: 8 },
+            { name: 'Cepillarme los dientes (noche)', stars: 5, hearts: 10 },
+            { name: 'Cambiarme de ropa', stars: 3, hearts: 8 },
+            { name: 'Lavar mi plato después de comer', stars: 5, hearts: 10 },
+            { name: 'Mantener mi cuarto ordenado', stars: 8, hearts: 15 },
+            { name: 'Poner mi ropa sucia en su lugar', stars: 5, hearts: 10 },
+            { name: 'Cortarme las uñas (si es necesario)', stars: 5, hearts: 10 }
+        ];
+
+        // Actividades divertidas
+        const funTasks = [
+            { name: 'Jugar afuera 30 minutos', stars: 10, hearts: 20 },
+            { name: 'Dibujar o colorear', stars: 8, hearts: 15 },
+            { name: 'Bailar 3 canciones', stars: 8, hearts: 15 },
+            { name: 'Hacer manualidades', stars: 10, hearts: 20 },
+            { name: 'Jugar con mis juguetes', stars: 5, hearts: 10 },
+            { name: 'Ayudar a cocinar algo', stars: 12, hearts: 25 },
+            { name: 'Hacer ejercicio 15 min', stars: 10, hearts: 20 },
+            { name: 'Inventar una historia', stars: 8, hearts: 15 }
+        ];
+
+        // Premios
+        const rewards = [
+            { name: 'Elegir la cena', icon: '🍕', cost: 50 },
+            { name: '30 min extra de juego', icon: '🎮', cost: 80 },
+            { name: 'Ver una película', icon: '🎬', cost: 100 },
+            { name: 'Postre especial', icon: '🍰', cost: 60 },
+            { name: 'Ir al parque', icon: '🎪', cost: 120 },
+            { name: 'Manualidad nueva', icon: '🎨', cost: 150 },
+            { name: 'Acampar en casa', icon: '⛺', cost: 200 },
+            { name: 'Salida especial', icon: '🎉', cost: 300 }
+        ];
+
+        function renderTasks(tasks, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = tasks.map((task, index) => {
+                const taskId = `${containerId}-${index}`;
+                const isCompleted = gameData.completedTasks.includes(taskId);
+                return `
+                    <div class="task ${isCompleted ? 'completed' : ''}" onclick="toggleTask('${taskId}', ${task.stars}, ${task.hearts})">
+                        <div class="task-checkbox">${isCompleted ? '✓' : ''}</div>
+                        <div class="task-info">
+                            <div class="task-name">${task.name}</div>
+                            <div class="task-rewards">
+                                <span class="reward-badge">⭐ ${task.stars}</span>
+                                <span class="reward-badge">💖 ${task.hearts}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRewards() {
+            const container = document.getElementById('rewardsGrid');
+            container.innerHTML = rewards.map((reward, index) => {
+                const canBuy = gameData.stars >= reward.cost;
+                return `
+                    <div class="reward-card">
+                        <div class="reward-icon">${reward.icon}</div>
+                        <div class="reward-name">${reward.name}</div>
+                        <div class="reward-cost">⭐ ${reward.cost} estrellas</div>
+                        <button class="buy-btn" ${!canBuy ? 'disabled' : ''} onclick="buyReward(${index})">
+                            ${canBuy ? '¡Comprar!' : 'Sigue ganando ⭐'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleTask(taskId, stars, hearts) {
+            const index = gameData.completedTasks.indexOf(taskId);
+            if (index === -1) {
+                // Completar tarea
+                gameData.completedTasks.push(taskId);
+                gameData.stars += stars;
+                gameData.hearts += hearts;
+                gameData.xp += hearts;
+                showCelebration('🌟');
+            } else {
+                // Desmarcar tarea
+                gameData.completedTasks.splice(index, 1);
+                gameData.stars = Math.max(0, gameData.stars - stars);
+                gameData.hearts = Math.max(0, gameData.hearts - hearts);
+                gameData.xp = Math.max(0, gameData.xp - hearts);
+            }
+            
+            // Calcular nivel
+            gameData.level = Math.floor(gameData.xp / 100) + 1;
+            
+            saveData();
+            updateDisplay();
+            renderAllTasks();
+        }
+
+        function buyReward(index) {
+            const reward = rewards[index];
+            if (gameData.stars >= reward.cost) {
+                gameData.stars -= reward.cost;
+                showCelebration('🎉');
+                alert(`¡Felicidades! Ganaste: ${reward.name} ${reward.icon}\n\n¡Pídele a mamá o papá que te lo den!`);
+                saveData();
+                updateDisplay();
+                renderRewards();
+            }
+        }
+
+        function showCelebration(emoji) {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = emoji;
+            document.body.appendChild(celebration);
+            setTimeout(() => celebration.remove(), 1000);
+        }
+
+        function updateDisplay() {
+            document.getElementById('stars').textContent = gameData.stars;
+            document.getElementById('hearts').textContent = gameData.hearts;
+            document.getElementById('level').textContent = gameData.level;
+            
+            const progress = gameData.xp % 100;
+            document.getElementById('levelBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${progress}/100`;
+        }
+
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function renderAllTasks() {
+            renderTasks(morningTasks, 'morningTasks');
+            renderTasks(schoolTasks, 'schoolTasks');
+            renderTasks(hygieneTasks, 'hygieneTasks');
+            renderTasks(funTasks, 'funTasks');
+            renderRewards();
+        }
+
+        // Inicializar
+        loadData();
+        renderAllTasks();
+    </script>
+</body>
+</html>
